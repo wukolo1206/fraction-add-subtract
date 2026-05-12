@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>異分母分數加減法</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: #eef7fb;
+      color: #22313f;
+    }
+    button, select { font: inherit; }
+    .shell {
+      width: min(1060px, 100%);
+      margin: 0 auto;
+      padding: 20px 14px 32px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      color: #1766a6;
+      font-size: 2rem;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      color: #65758b;
+      line-height: 1.5;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #d8e7f0;
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(42, 84, 112, 0.09);
+    }
+    .controls {
+      padding: 16px;
+    }
+    .quick {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .quick button, .primary, .ghost, .step-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s, background .12s, opacity .12s;
+    }
+    .quick button {
+      background: #e6f0ff;
+      color: #195b9f;
+      text-align: left;
+    }
+    .quick button.active {
+      background: #1766a6;
+      color: #fff;
+    }
+    .primary {
+      width: 100%;
+      background: #295bd6;
+      color: #fff;
+      margin-top: 12px;
+    }
+    .ghost {
+      background: #edf4f8;
+      color: #385065;
+    }
+    .quick button:active, .primary:active, .ghost:active, .step-btn:active {
+      transform: scale(.98);
+    }
+    .builder {
+      border-top: 1px solid #e4eef5;
+      padding-top: 14px;
+    }
+    .builder-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      color: #354a5f;
+    }
+    .fraction-edit {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e4eef5;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #fbfdff;
+    }
+    .fraction-edit strong { color: #44576c; }
+    .edit-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-row label {
+      font-size: .9rem;
+      color: #68798b;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #236fc0;
+    }
+    .value {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 38px;
+      min-height: 34px;
+      border-radius: 8px;
+      background: #eef5fb;
+      font-weight: 800;
+    }
+    .operator-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    select {
+      border: 2px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      background: #fff;
+    }
+    .error {
+      display: none;
+      margin-top: 12px;
+      border: 1px solid #ffc5c5;
+      background: #fff1f1;
+      color: #bd2d2d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .lesson {
+      overflow: hidden;
+    }
+    .progress {
+      height: 8px;
+      background: #dbe9f2;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 25%;
+      background: #1f83d1;
+      transition: width .25s;
+    }
+    .lesson-body {
+      padding: 18px;
+    }
+    .step-meta {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      color: #175c96;
+      font-size: 1.45rem;
+      letter-spacing: 0;
+    }
+    .badge {
+      flex: 0 0 auto;
+      background: #edf6ff;
+      color: #1766a6;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .description {
+      min-height: 100px;
+      background: #f3f9fd;
+      border: 1px solid #d8eaf5;
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+    .fraction {
+      display: inline-grid;
+      grid-template-rows: auto 2px auto;
+      align-items: center;
+      justify-items: center;
+      min-width: 1.5em;
+      margin: 0 2px;
+      vertical-align: middle;
+      font-weight: 900;
+    }
+    .fraction .line {
+      width: 100%;
+      min-width: 1.2em;
+      height: 2px;
+      background: currentColor;
+    }
+    .canvas-wrap {
+      margin-top: 14px;
+      background: #f8fbfd;
+      border: 2px dashed #c9dde9;
+      border-radius: 8px;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 660px;
+      height: auto;
+      display: block;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1766a6;
+      color: #fff;
+      min-width: 112px;
+      justify-content: center;
+    }
+    .step-btn.secondary {
+      background: #fff;
+      color: #3d5062;
+      border: 2px solid #d4e0e8;
+    }
+    .step-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+    .formula-note {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fff8dd;
+      border: 1px solid #f3dd8a;
+      font-weight: 800;
+    }
+    @media (max-width: 820px) {
+      header { display: block; }
+      .stage { grid-template-columns: 1fr; }
+      h1 { font-size: 1.65rem; }
+      .description { min-height: 132px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>異分母分數加減法</h1>
+        <p class="subtitle">用長條圖看見通分：當一個分母是另一個分母的倍數時。</p>
+      </div>
+    </header>
+
+    <section class="stage">
+      <aside class="panel controls">
+        <div class="quick">
+          <button type="button" id="exampleOne">例子 1：1/2 + 1/4</button>
+          <button type="button" id="exampleTwo">例子 2：2/3 - 1/6</button>
+        </div>
+
+        <div class="builder">
+          <div class="builder-title">
+            <span>自訂題目</span>
+            <button type="button" class="ghost" id="resetCustom">重設</button>
+          </div>
+
+          <div class="fraction-edit">
+            <strong>第一個分數</strong>
+            <div class="edit-row">
+              <label for="num1">分子</label>
+              <input id="num1" type="range" min="0" max="12" value="1">
+              <span class="value" id="num1Value">1</span>
+            </div>
+            <div class="edit-row">
+              <label for="den1">分母</label>
+              <input id="den1" type="range" min="1" max="12" value="2">
+              <span class="value" id="den1Value">2</span>
+            </div>
+          </div>
+
+          <div class="operator-row">
+            <label for="operator"><strong>運算</strong></label>
+            <select id="operator">
+              <option value="+">+</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+
+          <div class="fraction-edit">
+            <strong>第二個分數</strong>
+            <div class="edit-row">
+              <label for="num2">分子</label>
+              <input id="num2" type="range" min="0" max="12" value="1">
+              <span class="value" id="num2Value">1</span>
+            </div>
+            <div class="edit-row">
+              <label for="den2">分母</label>
+              <input id="den2" type="range" min="1" max="12" value="4">
+              <span class="value" id="den2Value">4</span>
+            </div>
+          </div>
+
+          <button type="button" class="primary" id="applyCustom">開始計算步驟</button>
+          <div class="error" id="errorBox"></div>
+        </div>
+      </aside>
+
+      <section class="panel lesson">
+        <div class="progress"><span id="progressBar"></span></div>
+        <div class="lesson-body">
+          <div class="step-meta">
+            <h2 id="stepTitle"></h2>
+            <span class="badge" id="stepBadge"></span>
+          </div>
+          <div class="description" id="stepDescription"></div>
+          <div class="canvas-wrap">
+            <canvas id="fractionCanvas" width="900" height="500"></canvas>
+          </div>
+          <div class="nav">
+            <button type="button" class="step-btn secondary" id="prevBtn">← 上一步</button>
+            <span id="stepCount" class="subtitle"></span>
+            <button type="button" class="step-btn" id="nextBtn">下一步 →</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="fraction-core.js"></script>
+  <script>
+    const core = window.FractionCore;
+    const canvas = document.getElementById('fractionCanvas');
+    const ctx = canvas.getContext('2d');
+    const state = {
+      num1: 1,
+      den1: 2,
+      operator: '+',
+      num2: 1,
+      den2: 4,
+      step: 0,
+    };
+
+    const steps = [
+      { title: '步驟 1：觀察題目', key: 'observe' },
+      { title: '步驟 2：通分', key: 'convert' },
+      { title: '步驟 3：進行計算', key: 'calculate' },
+      { title: '步驟 4：完成', key: 'finish' },
+    ];
+
+    const els = {
+      title: document.getElementById('stepTitle'),
+      badge: document.getElementById('stepBadge'),
+      description: document.getElementById('stepDescription'),
+      progress: document.getElementById('progressBar'),
+      count: document.getElementById('stepCount'),
+      prev: document.getElementById('prevBtn'),
+      next: document.getElementById('nextBtn'),
+      error: document.getElementById('errorBox'),
+      exampleOne: document.getElementById('exampleOne'),
+      exampleTwo: document.getElementById('exampleTwo'),
+    };
+
+    ['num1', 'den1', 'num2', 'den2'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', function () {
+        syncRangeValues();
+        previewCustom();
+      });
+    });
+    document.getElementById('operator').addEventListener('change', function () {
+      state.operator = this.value;
+      previewCustom();
+    });
+    document.getElementById('applyCustom').addEventListener('click', applyCustom);
+    document.getElementById('resetCustom').addEventListener('click', function () {
+      setInputs(1, 2, '+', 1, 4);
+      applyCustom();
+    });
+    els.exampleOne.addEventListener('click', function () {
+      loadExample(1, 2, '+', 1, 4);
+    });
+    els.exampleTwo.addEventListener('click', function () {
+      loadExample(2, 3, '-', 1, 6);
+    });
+    els.prev.addEventListener('click', function () {
+      state.step = Math.max(0, state.step - 1);
+      render();
+    });
+    els.next.addEventListener('click', function () {
+      state.step = Math.min(steps.length - 1, state.step + 1);
+      render();
+    });
+
+    function loadExample(num1, den1, operator, num2, den2) {
+      setInputs(num1, den1, operator, num2, den2);
+      applyCustom();
+    }
+
+    function setInputs(num1, den1, operator, num2, den2) {
+      document.getElementById('num1').value = num1;
+      document.getElementById('den1').value = den1;
+      document.getElementById('operator').value = operator;
+      document.getElementById('num2').value = num2;
+      document.getElementById('den2').value = den2;
+      syncRangeValues();
+    }
+
+    function readInputs() {
+      const first = core.clampFraction({
+        numerator: document.getElementById('num1').value,
+        denominator: document.getElementById('den1').value,
+      });
+      const second = core.clampFraction({
+        numerator: document.getElementById('num2').value,
+        denominator: document.getElementById('den2').value,
+      });
+      return {
+        num1: first.numerator,
+        den1: first.denominator,
+        operator: document.getElementById('operator').value,
+        num2: second.numerator,
+        den2: second.denominator,
+      };
+    }
+
+    function syncRangeValues() {
+      ['num1', 'den1', 'num2', 'den2'].forEach(function (id) {
+        const input = document.getElementById(id);
+        const value = document.getElementById(id + 'Value');
+        value.textContent = input.value;
+      });
+    }
+
+    function previewCustom() {
+      const input = readInputs();
+      document.getElementById('num1').value = Math.min(input.num1, input.den1);
+      document.getElementById('num2').value = Math.min(input.num2, input.den2);
+      syncRangeValues();
+    }
+
+    function applyCustom() {
+      const input = readInputs();
+      const result = core.calculateFractionProblem(input);
+      if (!result.valid) {
+        showError(result.message);
+        return;
+      }
+      Object.assign(state, input, { step: 0 });
+      showError('');
+      render();
+    }
+
+    function showError(message) {
+      els.error.textContent = message;
+      els.error.style.display = message ? 'block' : 'none';
+    }
+
+    function fractionHtml(numerator, denominator) {
+      return '<span class="fraction"><span>' + numerator + '</span><span class="line"></span><span>' + denominator + '</span></span>';
+    }
+
+    function render() {
+      const result = core.calculateFractionProblem(state);
+      const step = steps[state.step];
+      els.title.textContent = step.title;
+      els.badge.textContent = state.step + 1 + ' / ' + steps.length;
+      els.progress.style.width = ((state.step + 1) / steps.length * 100) + '%';
+      els.count.textContent = '第 ' + (state.step + 1) + ' 步，共 ' + steps.length + ' 步';
+      els.prev.disabled = state.step === 0;
+      els.next.disabled = state.step === steps.length - 1;
+      els.next.textContent = state.step === steps.length - 1 ? '完成' : '下一步 →';
+      els.exampleOne.classList.toggle('active', state.num1 === 1 && state.den1 === 2 && state.operator === '+' && state.num2 === 1 && state.den2 === 4);
+      els.exampleTwo.classList.toggle('active', state.num1 === 2 && state.den1 === 3 && state.operator === '-' && state.num2 === 1 && state.den2 === 6);
+      renderDescription(result);
+      drawStep(result);
+    }
+
+    function renderDescription(result) {
+      if (state.step === 0) {
+        els.description.innerHTML =
+          '我們要計算 ' + fractionHtml(state.num1, state.den1) + ' ' + state.operator + ' ' + fractionHtml(state.num2, state.den2) +
+          '<br>分母 ' + state.den1 + ' 和 ' + state.den2 + (state.den1 === state.den2 ? ' 已經一樣，可以直接計算分子。' : ' 不一樣，不能直接計算分子。') +
+          '<br>' + result.largerDen + ' 是 ' + result.smallerDen + ' 的 ' + result.multiplier + ' 倍，所以可以把分母變成 ' + result.largerDen + '。';
+      } else if (state.step === 1) {
+        if (result.multiplier === 1) {
+          els.description.innerHTML = '兩個分母已經都是 ' + result.largerDen + '，不需要通分。';
+        } else {
+          const target = result.convertFirst ? fractionHtml(state.num1, state.den1) : fractionHtml(state.num2, state.den2);
+          const expanded = result.convertFirst ? fractionHtml(result.expandedNum1, result.largerDen) : fractionHtml(result.expandedNum2, result.largerDen);
+          els.description.innerHTML =
+            '把分母比較小的 ' + target + ' 每一份再切成 ' + result.multiplier + ' 小份。' +
+            '<br><span class="formula-note">' + target + ' = ' + expanded + '</span>';
+        }
+      } else if (state.step === 2) {
+        els.description.innerHTML =
+          '現在兩個分母都是 ' + result.largerDen + '，只要把分子' + (state.operator === '+' ? '相加' : '相減') + '。' +
+          '<br><span class="formula-note">' + result.expandedNum1 + ' ' + state.operator + ' ' + result.expandedNum2 + ' = ' + result.resultNum + '</span>';
+      } else {
+        els.description.innerHTML =
+          '答案是 <strong style="color:#4f46e5;font-size:1.2em">' + fractionHtml(result.resultNum, result.resultDen) + '</strong>' +
+          (result.resultNum > result.resultDen ? '，這是一個假分數。' : '。');
+      }
+    }
+
+    function drawStep(result) {
+      clearCanvas();
+      drawTitle();
+      if (state.step === 0) {
+        drawFractionSet({ x: 70, y: 155, numerator: state.num1, denominator: state.den1, color: '#60a5fa', label: '第一個分數' });
+        drawOperator(state.operator, 430, 205);
+        drawFractionSet({ x: 520, y: 155, numerator: state.num2, denominator: state.den2, color: '#4ade80', label: '第二個分數' });
+      } else if (state.step === 1) {
+        drawFractionSet({
+          x: 70,
+          y: 155,
+          numerator: state.num1,
+          denominator: state.den1,
+          color: '#60a5fa',
+          label: result.convertFirst ? '切分擴大中' : '保持不變',
+          splitFactor: result.convertFirst ? result.multiplier : 1,
+        });
+        drawOperator(state.operator, 430, 205);
+        drawFractionSet({
+          x: 520,
+          y: 155,
+          numerator: state.num2,
+          denominator: state.den2,
+          color: '#4ade80',
+          label: result.convertFirst ? '保持不變' : '切分擴大中',
+          splitFactor: result.convertFirst ? 1 : result.multiplier,
+        });
+      } else if (state.step === 2) {
+        drawFractionSet({ x: 70, y: 155, numerator: result.expandedNum1, denominator: result.largerDen, color: '#60a5fa', label: '通分後' });
+        drawOperator(state.operator, 430, 205);
+        drawFractionSet({ x: 520, y: 155, numerator: result.expandedNum2, denominator: result.largerDen, color: '#4ade80', label: '通分後' });
+      } else {
+        drawFractionSet({ x: 270, y: 120, numerator: result.resultNum, denominator: result.resultDen, color: '#6366f1', label: '最終結果', wide: true });
+      }
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#f8fbfd';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawTitle() {
+      ctx.fillStyle = '#6b7c8f';
+      ctx.font = '700 22px "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('分數長條圖', canvas.width / 2, 48);
+    }
+
+    function drawOperator(operator, x, y) {
+      ctx.fillStyle = '#26384a';
+      ctx.font = '900 42px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(operator, x, y + 33);
+    }
+
+    function drawFractionSet(options) {
+      const x = options.x;
+      const y = options.y;
+      const denominator = Math.max(1, options.denominator);
+      const numerator = Math.max(0, options.numerator);
+      const barWidth = options.wide ? 360 : 310;
+      const barHeight = 58;
+      const gap = 22;
+      const wholeBars = Math.floor(numerator / denominator);
+      const remainder = numerator % denominator;
+      const barCount = Math.max(1, wholeBars + (remainder > 0 ? 1 : 0));
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 20px "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(options.label || '', x + barWidth / 2, y - 28);
+
+      for (let i = 0; i < barCount; i++) {
+        const filled = i < wholeBars ? denominator : remainder;
+        drawBar(x, y + i * (barHeight + gap), barWidth, barHeight, filled, denominator, options.color, options.splitFactor || 1);
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 18px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(numerator + ' / ' + denominator, x + barWidth / 2, y + barCount * (barHeight + gap) + 10);
+    }
+
+    function drawBar(x, y, width, height, numerator, denominator, color, splitFactor) {
+      ctx.save();
+      roundRect(x, y, width, height, 10, '#ffffff', '#1f2937', 3);
+      const partWidth = width / denominator;
+      for (let i = 0; i < denominator; i++) {
+        if (i < numerator) {
+          ctx.fillStyle = color;
+          ctx.globalAlpha = .9;
+          ctx.fillRect(x + i * partWidth + 1.5, y + 1.5, partWidth - 3, height - 3);
+          ctx.globalAlpha = 1;
+        }
+        if (i > 0) {
+          ctx.strokeStyle = '#1f2937';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x + i * partWidth, y);
+          ctx.lineTo(x + i * partWidth, y + height);
+          ctx.stroke();
+        }
+        if (splitFactor > 1) {
+          const splitWidth = partWidth / splitFactor;
+          for (let j = 1; j < splitFactor; j++) {
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(x + i * partWidth + j * splitWidth, y + 4);
+            ctx.lineTo(x + i * partWidth + j * splitWidth, y + height - 4);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function roundRect(x, y, width, height, radius, fill, stroke, lineWidth) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+
+    syncRangeValues();
+    render();
+  </script>
+</body>
+</html>
